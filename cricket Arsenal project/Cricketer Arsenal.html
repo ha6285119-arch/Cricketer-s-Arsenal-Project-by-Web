@@ -1,0 +1,935 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cricket Arsenal | 3D Interactive Experience</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Rajdhani:wght@300;500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #00f2ff;
+            --accent: #ffae00;
+            --bg: #08080a;
+            --card: rgba(10, 10, 15, 0.9);
+            --glass: rgba(255, 255, 255, 0.05);
+        }
+
+        * {
+            margin: 0; padding: 0; box-sizing: border-box;
+            cursor: none;
+        }
+
+        body {
+            background: var(--bg);
+            color: #fff;
+            font-family: 'Rajdhani', sans-serif;
+            overflow-x: hidden;
+        }
+
+       
+        .loader {
+            position: fixed;
+            inset: 0;
+            background: linear-gradient(   135deg, rgb(143, 110, 41) 30%, #2e282b 50%,    #318888 100%);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 99999;
+            transition: opacity 0.8s, visibility 0.8s;
+            overflow: hidden;
+        }
+               .loader.hidden {
+            opacity: 0;
+            visibility: hidden;
+        }
+       
+
+        .loader::before {
+            content: '';
+            position: absolute;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(19, 4, 148, 0.1) 0%, transparent 50%),
+                        radial-gradient(circle at 80% 20%, rgba(138,46,255,0.1) 0%, transparent 40%),
+                        radial-gradient(circle at 20% 80%, rgba(255,174,0,0.1) 0%, transparent 40%);
+            animation: bgPulse 4s ease-in-out infinite;
+        }
+        @keyframes bgPulse {
+            0%, 100% { transform: translate(-10%, -10%) rotate(0deg); }
+            50% { transform: translate(-5%, -5%) rotate(5deg); }
+        }
+
+        /* Circular Spinner with Percentage */
+        .loader-circle-container {
+            position: relative;
+            width: 180px;
+            height: 180px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .loader-circle-outer {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            background: conic-gradient(from 0deg, 
+                #00f2ff 0deg, 
+                #8a2eff 120deg, 
+                #ffae00 240deg, 
+                #0eca17 360deg);
+            animation: circleRotate 3s linear infinite;
+            box-shadow: 0 0 40px rgba(204, 15, 15, 0.4),
+                        0 0 80px rgba(138,46,255,0.3),
+                        inset 0 0 30px rgba(0,0,0,0.5);
+        }
+
+        .loader-circle-outer::before {
+            content: '';
+            position: absolute;
+            inset: 8px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #08080a 0%, #0d0d15 100%);
+        }
+
+        @keyframes circleRotate {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .loader-circle-inner {
+            position: absolute;
+            width: 70%;
+            height: 70%;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #0a0a12 0%, #12121a 100%);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            border: 2px solid rgba(13, 153, 32, 0.3);
+            box-shadow: inset 0 0 20px rgba(63, 165, 29, 0.1);
+        }
+
+        .loader-percentage {
+            font-family: 'Orbitron';
+            font-size: 3rem;
+            font-weight: 700;
+            background: linear-gradient(90deg, #558181, #8a2eff, #693a61);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-shadow: 0 0 30px rgba(0,242,255,0.5);
+            animation: batRotate 1s linear infinite;
+            display: inline-block;
+        }
+
+        @keyframes batRotate {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .loader-percent-symbol {
+            font-family: 'Rajdhani';
+            font-size: 1rem;
+            color: #00f2ff;
+            margin-top: -5px;
+        }
+
+        .loader-text {
+            font-family: 'Orbitron';
+            font-size: 2.5rem;
+            color: #8d0e0e;
+            letter-spacing: 5px;
+            margin-bottom: 10px;
+            animation: textPulse 2s ease-in-out infinite;
+            background: linear-gradient(90deg, #00f2ff, #8a2eff, #ffae00);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        @keyframes textPulse {
+            0%, 100% { opacity: 0.7; }
+            50% { opacity: 1; }
+        }
+
+        .loader-sub {
+            font-size: 1rem;
+            color: #888;
+            letter-spacing: 3px;
+            animation: pulse 1.5s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 0.5; }
+            50% { opacity: 1; }
+        }
+
+        .loader-dots {
+            display: flex;
+            gap: 8px;
+            margin-top: 20px;
+        }
+
+        .loader-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #00f2ff;
+            animation: dotPulse 1.4s ease-in-out infinite;
+        }
+
+        .loader-dot:nth-child(2) { animation-delay: 0.2s; background: #8a2eff; }
+        .loader-dot:nth-child(3) { animation-delay: 0.4s; background: #ffae00; }
+
+        @keyframes dotPulse {
+            0%, 80%, 100% { transform: scale(0.6); opacity: 0.5; }
+            40% { transform: scale(1); opacity: 1; }
+        }
+
+    
+        .cursor-dot {
+            position: fixed; width: 10px; height: 10px; background: var(--primary);
+            border-radius: 50%; pointer-events: none; z-index: 10000; transform: translate(-50%, -50%);
+        }
+        .cursor-ring {
+            position: fixed; width: 40px; height: 40px; border: 2px solid var(--primary);
+            border-radius: 50%; pointer-events: none; z-index: 9999; transform: translate(-50%, -50%);
+            transition: width 0.3s, height 0.3s, border-color 0.3s;
+        }
+
+      
+        nav {
+            position: fixed; top: 0; width: 100%; padding: 20px 50px;
+            display: flex; justify-content: space-between; align-items: center;
+            background: rgba(45, 87, 141, 0.6); backdrop-filter: blur(10px); z-index: 1000;
+            border-bottom: 1px solid rgba(122, 69, 69, 0.1);
+        }
+        .logo { font-family: 'Orbitron'; font-size: 1.5rem; letter-spacing: 2px; }
+        .logo span { color: var(--primary); }
+
+      
+        .hero {
+            position: relative;
+            height: 100vh;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            background: url('bat boll.jpg') no-repeat center center/cover;
+            overflow: hidden;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(to bottom, rgba(0,0,0,0.3), rgba(8,8,10,1));
+            z-index: 1;
+        }
+
+        .hero-content { position: relative; z-index: 2; }
+        .cricket, .arsenal { font-family: 'Orbitron'; font-size: 5rem; text-transform: uppercase; background: linear-gradient(90deg, transparent, #00f2ff, #ffae00, #ff0080, #8000ff, transparent); background-size: 200% 100%; background-clip: text; -webkit-background-clip: text; color: transparent; display: inline-block; }
+        .cricket { animation: shine-left 3s infinite; }
+        .arsenal { animation: shine-right 3s infinite; }
+        .hero p { font-size: 1.5rem; color: var(--primary); letter-spacing: 5px; font-weight: 700; background: rgba(0,0,0,0.4); padding: 5px 20px; border-radius: 5px; }
+
+       
+        .arsenal-container {
+            max-width: 1300px; margin: 0 auto; padding: 100px 20px;
+        }
+
+        .gear-row {
+            display: flex; 
+            align-items: stretch; 
+            gap: 30px; 
+            margin-bottom: 120px;
+            perspective: 1000px;
+        }
+        .gear-row:nth-child(even) { flex-direction: row-reverse; }
+
+        
+        .visual-box, .objective-box {
+            flex: 1; 
+            min-height: 450px;
+        }
+
+        .visual-box {
+            background: var(--glass);
+            border-radius: 30px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            border: 1px solid rgba(255,255,255,0.05);
+            overflow: hidden;
+        }
+
+        .item-3d-img {
+            max-width: 80%;
+            max-height: 380px;
+            object-fit: contain;
+            filter: drop-shadow(0 0 30px var(--primary));
+            animation: float 4s ease-in-out infinite;
+        }
+
+        .item-3d {
+            font-size: 180px;
+            animation: float 4s ease-in-out infinite;
+            filter: drop-shadow(0 0 30px var(--primary));
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0) rotateY(0deg); }
+            50% { transform: translateY(-30px) rotateY(15deg); }
+        }
+
+        .objective-box {
+            background: var(--card);
+            border: 1px solid var(--primary);
+            border-radius: 20px;
+            padding: 40px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            box-shadow: 0 10px 30px rgba(0, 242, 255, 0.1);
+        }
+
+        .objective-box h2 { 
+            font-family: 'Orbitron'; 
+            margin-bottom: 20px; font-size: 2rem;
+            text-transform: uppercase;
+            background: linear-gradient(90deg, #00f2ff, #8a2eff, #c73f09, #00f2ff);
+            background-size: 200% auto;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: heading-rainbow 3s linear infinite;
+            font-weight: bold;
+        }
+        @keyframes heading-rainbow {
+            0% { background-position: 0% center; }
+            100% { background-position: 200% center; }
+        }
+        .objective-box p { font-size: 1.1rem; color: #eee; margin-bottom: 20px; line-height: 1.8; }
+        .objective-box ul li { margin-bottom: 15px; color: #bbb; padding-left: 25px; position: relative; list-style: none;}
+        .objective-box ul li::before { content: "◢"; position: absolute; left: 0; color: var(--primary); top: 5px;}
+
+        .type-badge {
+            display: inline-block; padding: 6px 18px; border-radius: 5px;
+            font-weight: bold; margin-right: 10px; font-size: 0.8rem; font-family: 'Orbitron';
+        }
+        .red { background: #ff0000; color: white; box-shadow: 0 0 10px #ff0000; }
+        .white { background: #ffffff; color: black; box-shadow: 0 0 10px #ffffff; }
+
+        footer { text-align: center; padding: 80px; color: #444; font-family: 'Orbitron'; letter-spacing: 5px; }
+
+        @media (max-width: 968px) {
+            .gear-row, .gear-row:nth-child(even) { flex-direction: column; }
+            .visual-box, .objective-box { width: 100%; min-height: auto; }
+            .cricket, .arsenal { font-size: 3rem; }
+        }
+
+       
+
+
+
+        .player-profiles {
+            max-width: 1300px; margin: 0 auto; padding: 100px 20px;
+        }
+        .profiles-grid {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 30px;
+        }
+        .player-card {
+            background: var(--card);
+            border: 1px solid var(--primary);
+            border-radius: 20px;
+            padding: 50px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(175, 175, 175, 0.1);
+            transition: transform 0.3s, box-shadow 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+        .player-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(135deg, 
+                rgba(0, 242, 255, 0.3) 0%, 
+                rgba(138, 46, 255, 0.3) 25%, 
+                rgba(255, 174, 0, 0.3) 50%, 
+                rgba(0, 242, 255, 0.3) 75%, 
+                rgba(138, 46, 255, 0.3) 100%);
+            background-size: 400% 400%;
+            animation: gradient-flow 4s ease infinite;
+            z-index: 0;
+        }
+        .player-card > * {
+            position: relative;
+            z-index: 1;
+        }
+        @keyframes gradient-flow {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        .player-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 40px rgba(0, 242, 255, 0.2);
+        }
+        .player-img {
+            width: 130px; height: 130px; border-radius: 50%; object-fit: cover; margin-bottom: 20px;
+            border: 3px solid var(--primary);
+            box-shadow: 0 0 20px rgba(0, 242, 255, 0.5);
+        }
+        .player-name { font-family: 'Orbitron'; font-size: 1.5rem; color: var(--primary); margin-bottom: 10px; }
+        .player-position { font-size: 1rem; color: var(--accent); margin-bottom: 15px; }
+        .player-stats { margin-bottom: 15px; }
+        .player-stats p { margin: 5px 0; color: #eee; }
+        .player-bio { font-size: 0.9rem; color: #bbb; line-height: 1.6; }
+
+       
+        .rainbow-title {
+            background: linear-gradient(90deg, #ff0000, #ff7f00, #ffff00, #00ff00, #00ffff, #0000ff, #8b00ff);
+            background-size: 200% auto;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: rainbow-text 3s linear infinite;
+            font-weight: bold;
+        }
+        @keyframes rainbow-text {
+            0% { background-position: 0% center; }
+            100% { background-position: 200% center; }
+        }
+
+
+
+
+
+.visual-box {
+    position: relative;
+    overflow: hidden;
+}
+
+
+.star-layer {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+}
+
+
+.star {
+    position: absolute;
+    width: 3px;
+    height: 3px;
+    border-radius: 50%;
+    background: rgb(29, 107, 131);
+    box-shadow: 0 0 8px currentColor, 0 0 15px currentColor;
+    animation: floatStars linear infinite;
+    opacity: 0.8;
+}
+
+
+@keyframes floatStars {
+    0% {
+        transform: translateY(120%) scale(0.5);
+        opacity: 0;
+    }
+    10% { opacity: 1; }
+    100% {
+        transform: translateY(-120%) scale(1.3);
+        opacity: 0;
+    }
+}
+
+
+.visual-box img {
+    position: relative;
+    z-index: 2;
+}
+
+
+
+
+
+
+
+.hero {
+    position: relative;
+    height: 100vh;
+    width: 100%;
+    background: url('bat boll.jpg') no-repeat center center/cover;
+
+ 
+    filter: brightness(1.15) contrast(1.1) saturate(1.1);
+
+    overflow: hidden;
+}
+
+
+.hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+
+    background: linear-gradient(
+        120deg,
+        rgba(0, 242, 255, 0.12),  
+        rgba(138, 46, 255, 0.12),
+        rgba(0, 0, 0, 0.25)      
+    );
+
+    z-index: 1;
+}
+
+
+.hero::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+
+    background: radial-gradient(
+        circle at center,
+        rgba(255,255,255,0.15),
+        transparent 60%
+    );
+
+    z-index: 1;
+}
+
+
+
+
+
+
+.hero-content {
+    position: relative;
+    z-index: 2;
+}
+
+
+
+.cricket, .arsenal {
+    font-family: 'Orbitron';
+    font-size: 5rem;
+    letter-spacing: 5px;
+    text-transform: uppercase;
+}
+
+
+@keyframes softGlow {
+    0% {
+        color: #448a4e;
+        text-shadow:
+            0 0 5px rgba(0,242,255,0.5),
+            0 0 10px rgba(15, 141, 148, 0.4);
+    }
+
+    50% {
+        color: #496688; 
+        text-shadow:
+            0 0 8px rgba(26, 132, 136, 0.616),
+            0 0 15px rgba(26, 135, 143, 0.562);
+    }
+  
+   50% {
+        color: #48cbff; 
+        text-shadow:
+            0 0 8px rgba(212, 255, 111, 0.6),
+            0 0 15px rgba(212, 255, 111, 0.5);
+    } 
+   
+
+
+    100% {
+        color: #32b985; 
+        text-shadow:
+            0 0 6px rgba(179,136,255,0.5),
+            0 0 12px rgba(179,136,255,0.4);
+    }
+}
+
+@keyframes shine-left {
+    0% { background-position: -200% 0; }
+    100% { background-position: 200% 0; }
+}
+@keyframes shine-right {
+    0% { background-position: 200% 0; }
+    100% { background-position: -200% 0; }
+}
+
+footer {
+    text-align: center;
+    padding: 80px;
+    font-family: 'Orbitron';
+    letter-spacing: 3px;
+
+   
+    background: linear-gradient(90deg, #00f2ff, #8a2eff, #ffae00);
+    -webkit-background-clip : text;
+    -webkit-text-fill-color: transparent;
+
+    text-shadow: 0 0 8px rgba(0, 242, 255, 0.3);
+}
+
+
+    </style>
+</head>
+
+
+<body>
+
+
+
+
+
+    <div class="loader" id="loader">
+        <div class="loader-circle-container">
+            <div class="loader-circle-outer"></div>
+            <div class="loader-circle-inner">
+                <span class="loader-percentage">  🏏 </span>
+                <span class="loader-percent-symbol"></span>
+            </div>
+        </div>
+        <div class="loader-text"> CRICKET ARSENAL PROJECT 🏏 </div>
+        <div class="loader-dots">
+            <div class="loader-dot"></div>
+            <div class="loader-dot"></div>
+            <div class="loader-dot"></div>
+             
+        </div>
+    </div>
+
+<div id="player"></div>
+
+
+
+
+
+
+
+   
+
+    <div class="cursor-dot"></div>
+    <div class="cursor-ring"></div>
+
+    <nav>
+        <div class="logo">CRICKET<span>ARSENAL 🏏</span></div>
+        <div style="font-size: 0.9rem; letter-spacing: 3px; font-weight: 700;"><em>Web Development Project </em></div>
+    </nav>
+
+     <header class="hero">
+        <div class="hero-content">
+            <h1><span class="cricket">CRICKET</span> <span class="arsenal"> ARSENAL</span></h1>
+        
+        </div>
+    </header>
+
+    
+
+    
+
+
+
+    <div class="arsenal-container">
+
+        
+        <div class="gear-row" >
+            <div class="visual-box" data-tilt>
+                 <div class="star-layer"></div>
+                <img src="baaat.jpg" alt="3D Bat" class="item-3d-img">
+            </div>
+            <div class="objective-box">
+                <h2><center>BAT</center> </h2>
+                <p>In cricket, the bat is the main tool a player uses to score runs and defend their wicket </p>
+                <ul>
+                     </h5> <center>  Ojective of the Bat </center> <h5>
+                   
+                        <br>
+                   <li><strong> Scoring Runs: </strong> Hit the ball to make runs through running or boundaries </li>
+                    <li><strong> Defending the Wicket:  </strong> Use the bat to protect the stumps and avoid getting out</li>
+                   <li><strong> Attacking the Bowler:  </strong> Play aggressive shots to score quickly and build pressure </li>
+                    <li><strong> Controlling the Ball:  </strong> Guide the ball into safe areas to take easy runs </li>
+
+
+
+                </ul>
+            </div>
+        </div>
+
+
+
+
+
+        <div class="gear-row">
+            <div class="visual-box" data-tilt>
+                 <div class="star-layer"></div>
+               <img src="r and w.jpg" alt="3D Bat" class="item-3d-img">
+            </div>
+            <div class="objective-box">
+                <h2><center>Ball</center></h2>
+                <p>The ball in cricket is the key tool that challenges the batter and creates chances to take wickets and control the game</p>
+
+                 <ul>
+                  <li><strong>Taking Wickets:  </strong> The ball is used by the bowler to get the batter out</li>
+                    <li><strong>Challenging the Batter:  </strong> It tests the batter’s skill, timing, and technique</li>
+                    <li><strong>Controlling the Game:  </strong> Bowlers use the ball to control runs and pressure the batting side </li>
+
+                </ul>
+
+                  <div style="margin-bottom: 20px;">
+                    <span class="type-badge red">RED BALL</span> 
+                   <li> Used in longer matches to test patience, swing, and endurance over time </li>  
+                    <span class="type-badge white">WHITE BALL</span>
+                    <li> Used in shorter formats to encourage fast scoring and attacking play  like T20,ODI formats </li>
+                </div>
+                
+
+            </div>
+        </div>
+
+
+
+
+
+        <div class="gear-row">
+            <div class="visual-box" data-tilt>
+                 <div class="star-layer"></div>
+                  <img src="wicket.jpg" alt="3D Bat" class="item-3d-img">
+            </div>
+            <div class="objective-box">
+                <h2><center>STUMPS</center></h2>
+                <p> The three vertical posts that define the wicket and are used to get the batter out when hit or disturbed by the ball.
+</p>
+                <ul>
+                    <li><strong>Stumps mark the wicket: </strong> They define the target the bowler aims at behind the batter</li>
+                    <li><strong>Stumps help in dismissals: </strong> If the ball hits them or they’re broken in run-out/stumping, the batter can be out </li>
+                    <li><strong>Stumps guide gameplay: </strong> They help both bowlers and batters focus on accuracy and defense </li>
+                </ul>
+            </div>
+        </div>
+
+
+
+
+        <div class="gear-row">
+            <div class="visual-box" data-tilt>
+                <div class="star-layer"></div>
+                <img src="gloves.jpg" alt="3D Bat" class="item-3d-img">
+            </div>
+            <div class="objective-box">
+                <h2><center>GLOVES</center></h2>
+                <p>A blend of comfort and armor, protecting the delicate bones from high-speed impacts.</p>
+                <ul>
+                    <li><strong>Batting Gloves: </strong> Protect the batter’s hands from fast or hard-hit balls </li>
+                    <li><strong>Better Grip: </strong>  Help hold the bat firmly for control and strong shots</li>
+                    <li><strong>Shock Absorption: </strong> Reduce impact from ball hits to avoid injury </li>
+                </ul>
+            </div>
+        </div>
+
+
+
+
+
+        <div class="gear-row">     
+    <div class="visual-box" data-tilt>
+         <div class="star-layer"></div>
+               <img src="helmet.jpg" alt="3D Bat" class="item-3d-img">
+
+            </div>
+            <div class="objective-box">
+                <h2><center>CRANIAL SHIELD  (Helmet)</center></h2>
+                <p>Protects the head and face from fast cricket balls and reduces the risk of serious injury </p>
+                <ul>
+                    <li><strong>Face Protection: </strong> Protection against fast-traveling balls </li>
+                    <li><strong>Injury Prevention: </strong> Reduces the risk of serious head and facial injuries </li>
+                    <li><strong>Confidence & Safety: </strong> Helps the batter play without fear against fast bowling </li>
+                </ul>
+            </div>
+        </div>
+
+    
+
+
+
+<div class="gear-row">
+            <div class="visual-box" data-tilt>
+                 <div class="star-layer"></div>
+                <img src="padss.jpg" alt="3D Bat" class="item-3d-img">
+            </div>
+            <div class="objective-box">
+                <h2><center> PADS  (Leg Guards)</center> </h2>
+                <p>Protect the legs from fast balls and help batters play safely and confidently </p>
+                <ul>
+                    <li><strong>Leg Protection: </strong> Pads protect the legs (especially knees and shins) from fast bowling impacts </li>
+                    <li><strong>Confidence in Batting:  </strong>  Help batters play freely against fast and swinging balls without fear</li>
+                   
+                </ul>
+            </div>
+        </div>
+
+
+</div>
+
+
+
+
+
+    <div class="player-profiles">
+        <h2 style="text-align: center; font-family: 'Orbitron'; font-size: 3rem; margin-bottom: 50px;" class="rainbow-title">LEGENDARY PLAYERS</h2>
+        <div class="profiles-grid">
+            <div class="player-card">
+                <img src="schin.jpg" alt="Player 1" class="player-img">
+                <h3 class="player-name">Sachin Tendulkar</h3>
+                <p class="player-position">Position: Batsman</p>
+                <div class="player-stats">
+                    <p><strong>Runs:</strong> 34,400</p>
+                    <p><strong>Wickets:</strong> 201 </p>
+                    <p><strong>Matches:</strong> 664 </p>
+                </div>
+                <p class="player-bio">Sachin Tendulkar is a legendary cricketer known for his record-breaking batting career and being one of the greatest players in the history of cricket.</p>
+            </div>
+            <div class="player-card">
+                <img src="wasim.jpg" alt="Player 2" class="player-img">
+                <h3 class="player-name">Wasim Akram</h3>
+                <p class="player-position">Position: Bowler</p>
+                <div class="player-stats">
+                    <p><strong>Runs:</strong> 6615</p>
+                    <p><strong>Wickets:</strong> 917 </p>
+                    <p><strong>Matches:</strong> 460 </p>
+                </div>
+                <p class="player-bio">Wasim Akram is a legendary fast bowler known for his deadly swing bowling and being one of the greatest cricketers in the history of the game</p>
+            </div>
+            <div class="player-card">
+                <img src="kaliis.jpg" alt="Player 3" class="player-img">
+                <h3 class="player-name">Jacques Kallis</h3>
+                <p class="player-position">Position: All-Rounder</p>
+                <div class="player-stats">
+                    <p><strong>Runs:</strong> 25,500</p>
+                    <p><strong>Wickets:</strong> 577</p>
+                    <p><strong>Matches:</strong> 519 </p>
+                </div>
+                <p class="player-bio">Jacques Kallis is a legendary all-rounder in cricket, known for his exceptional batting, effective seam bowling, and being one of the most complete players in the history of the sport.
+</p>
+            </div>
+        </div>
+    </div>
+
+
+
+    <footer>
+        &copy; 2026 CRICKET ARSENAL Project | DESIGNED BY  M HASEEB ALI
+    </footer>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/vanilla-tilt/1.8.0/vanilla-tilt.min.js"></script>
+<script>
+
+
+
+const dot = document.querySelector('.cursor-dot');
+const ring = document.querySelector('.cursor-ring');
+
+document.addEventListener('mousemove', e => {
+    dot.style.left = e.clientX + 'px';
+    dot.style.top = e.clientY + 'px';
+    ring.style.left = e.clientX + 'px';
+    ring.style.top = e.clientY + 'px';
+});
+
+
+window.addEventListener('scroll', () => {
+    let scrollY = window.scrollY;
+
+    const heroBg = document.querySelector('.hero-bg');
+    if (heroBg) {
+        heroBg.style.transform =
+            `translateY(${scrollY * 0.5}px) scale(1.1)`;
+    }
+});
+
+
+VanillaTilt.init(
+    document.querySelectorAll(".visual-box, .objective-box, .player-card"),
+    {
+        max: 10,
+        speed: 400
+    }
+);
+
+
+
+
+function createStars(container) {
+
+    const colors = ["#00f2ff", "#ff00ff", "#00ff88", "#ffae00", "#ffffff"];
+
+    for (let i = 0; i < 30; i++) {
+        let star = document.createElement("div");
+        star.classList.add("star");
+
+        star.style.left = Math.random() * 100 + "%";
+        star.style.top = Math.random() * 100 + "%";
+        star.style.color = colors[Math.floor(Math.random() * colors.length)];
+
+        star.style.animationDuration = (Math.random() * 4 + 3) + "s";
+        star.style.animationDelay = Math.random() * 5 + "s";
+
+        container.appendChild(star);
+    }
+}
+
+
+
+
+
+
+document.addEventListener("DOMContentLoaded", () => {
+    document.querySelectorAll(".star-layer").forEach(container => {
+        createStars(container);
+    });
+});
+
+
+window.addEventListener('load', () => {
+    // Percentage counter animation
+    const percentEl = document.getElementById('loaderPercent');
+    let percent = 0;
+    const duration = 3000; // 3 seconds total
+    const interval = 30; // update every 30ms
+    const increment = 100 / (duration / interval);
+    
+    const percentTimer = setInterval(() => {
+        percent += increment;
+        if (percent >= 100) {
+            percent = 100;
+            clearInterval(percentTimer);
+        }
+        percentEl.textContent = Math.floor(percent);
+    }, interval);
+
+    setTimeout(() => {
+        const loader = document.getElementById('loader');
+        if (loader) {
+            loader.classList.add('hidden');
+            setTimeout(() => {
+                loader.style.display = 'none';
+            }, 800);
+        }
+    }, 3000); 
+});
+</script>
+
+
+
+
+
